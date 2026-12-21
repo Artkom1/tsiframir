@@ -19,10 +19,15 @@ function eventCard(event) {
     image.className = 'forum-card-image';
     image.loading = 'lazy';
     image.alt = '';
-    image.src = event.heroImage;
     const frame = document.createElement('div');
     frame.className = 'forum-art';
-    frame.style.backgroundImage = `url("${image.src}")`;
+    // Wait for the lazy image before filling the margins of non-wide artwork.
+    image.addEventListener('load', () => {
+      if (image.naturalWidth * 632 !== image.naturalHeight * 1280) {
+        frame.style.backgroundImage = `url("${image.src}")`;
+      }
+    }, { once: true });
+    image.src = event.heroImage;
     frame.append(image);
     article.append(frame);
   }

@@ -289,10 +289,14 @@ test('late poster downloads keep mobile event text in place', async ({ page }) =
   await page.evaluate(() => document.fonts.ready);
   const positions = () => page.locator('.forum-card-copy').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top + scrollY));
   const before = await positions();
+  const frames = page.locator('.forum-art');
+  const backgrounds = await frames.evaluateAll(nodes => nodes.map(n => getComputedStyle(n).backgroundImage));
   release();
+  expect(backgrounds).toEqual(['none', 'none']);
   for (const poster of await posters.all()) {
     await poster.scrollIntoViewIfNeeded();
     await poster.evaluate(img => img.decode());
   }
+  await expect(frames.first()).toHaveCSS('background-image', /seminar-kuznetsov-cover/);
   expect(await positions()).toEqual(before);
 });
