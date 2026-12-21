@@ -49,9 +49,9 @@ function scheduleHasFocus() {
   return upcomingRoot.contains(focused) || pastRoot.contains(focused) || fallback.contains(focused);
 }
 
-function focusSchedule() {
-  upcomingRoot.tabIndex = -1;
-  upcomingRoot.focus();
+function focusSchedule(root = upcomingRoot) {
+  root.tabIndex = -1;
+  root.focus();
 }
 
 async function update() {
@@ -70,17 +70,22 @@ async function update() {
     const nextCards = upcoming.map(eventCard);
     const archive = past.map(eventCard);
     const restore = scheduleHasFocus();
-    const previousId = document.activeElement.closest('[data-event-id]')?.dataset.eventId;
-    const previousLink = document.activeElement.closest('a')?.href;
+    const active = document.activeElement;
+    const previousRoot = pastRoot.contains(active) || fallback.contains(active) ? pastRoot : upcomingRoot;
+    const index = Math.max(0, [...previousRoot.querySelectorAll('a')].indexOf(active));
+    const previousId = active.closest('[data-event-id]')?.dataset.eventId;
+    const previousLink = active.closest('a')?.href;
     upcomingRoot.replaceChildren(...(nextCards.length ? nextCards : [text('p', 'Новые встречи появятся здесь после подтверждения.', 'materials-state')]));
     pastRoot.replaceChildren(...(archive.length ? archive : [text('p', 'Архив пока пуст.', 'materials-state')]));
     fallback.hidden = true;
     if (restore) {
       const links = [...upcomingRoot.querySelectorAll('a'), ...pastRoot.querySelectorAll('a')];
+      const neighbors = previousRoot.querySelectorAll('a');
       const next = links.find(link => link.closest('[data-event-id]').dataset.eventId === previousId)
-        || links.find(link => link.href === previousLink) || upcomingRoot.querySelector('a');
+        || (!previousId && links.find(link => link.href === previousLink))
+        || neighbors[Math.min(index, neighbors.length - 1)];
       if (next) next.focus();
-      else focusSchedule();
+      else focusSchedule(previousRoot);
     }
     snapshot = JSON.stringify(events);
   } catch (_) {

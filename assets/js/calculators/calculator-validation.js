@@ -9,22 +9,22 @@ const CalculatorValidation = (() => {
    */
   const rules = {
     day: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
+      if (!/^[0-9]+$/.test(String(value))) return 'Введите целое число';
+      const num = Number(value);
       if (num < 1 || num > 31) return 'День должен быть от 1 до 31';
       return null;
     },
 
     month: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
+      if (!/^[0-9]+$/.test(String(value))) return 'Введите целое число';
+      const num = Number(value);
       if (num < 1 || num > 12) return 'Месяц должен быть от 1 до 12';
       return null;
     },
 
     year: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
+      if (!/^[0-9]+$/.test(String(value))) return 'Введите целое число';
+      const num = Number(value);
       if (num < 1900) return 'Год должен быть не менее 1900';
       if (num > new Date().getFullYear()) return 'Год не может быть в будущем';
       return null;
@@ -67,49 +67,12 @@ const CalculatorValidation = (() => {
       return null;
     },
 
-    person1Day: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
-      if (num < 1 || num > 31) return 'День должен быть от 1 до 31';
-      return null;
-    },
-
-    person1Month: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
-      if (num < 1 || num > 12) return 'Месяц должен быть от 1 до 12';
-      return null;
-    },
-
-    person1Year: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
-      if (num < 1900) return 'Год должен быть не менее 1900';
-      if (num > new Date().getFullYear()) return 'Год не может быть в будущем';
-      return null;
-    },
-
-    person2Day: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
-      if (num < 1 || num > 31) return 'День должен быть от 1 до 31';
-      return null;
-    },
-
-    person2Month: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
-      if (num < 1 || num > 12) return 'Месяц должен быть от 1 до 12';
-      return null;
-    },
-
-    person2Year: (value) => {
-      const num = parseInt(value, 10);
-      if (isNaN(num)) return 'Введите число';
-      if (num < 1900) return 'Год должен быть не менее 1900';
-      if (num > new Date().getFullYear()) return 'Год не может быть в будущем';
-      return null;
-    },
+    person1Day: value => rules.day(value),
+    person1Month: value => rules.month(value),
+    person1Year: value => rules.year(value),
+    person2Day: value => rules.day(value),
+    person2Month: value => rules.month(value),
+    person2Year: value => rules.year(value),
 
     word: (value) => {
       if (!value || value.trim() === '') return 'Введите слово или код';

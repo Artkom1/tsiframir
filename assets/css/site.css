@@ -160,7 +160,9 @@ h1,h2 { letter-spacing:-.03em; text-wrap:balance; }
 .calendar h2 { font-size:2rem; }
 .materials-state { color:var(--muted); padding:0; background:transparent; }
 .forum-card { display:grid; grid-template-columns:minmax(0,39%) minmax(0,1fr); gap:6%; align-items:center; border-top:1px solid var(--line); padding:40px 0; }
-.forum-card-image { width:100%; max-height:380px; object-fit:contain; object-position:left; }
+.forum-card-image { width:100%; aspect-ratio:16/9; max-height:380px; object-fit:contain; object-position:left; }
+.forum-card-image[src="/img/banner.webp"] { aspect-ratio:1280/632; }
+.forum-card-image[src="/img/seminar-kuznetsov-cover-20261015.webp"] { aspect-ratio:1; }
 .forum-card-copy h3 { font:550 clamp(1.8rem,3.2vw,3rem)/1.05 Cormorant,serif; margin:12px 0; }
 .forum-card-copy p { color:var(--muted); margin:8px 0; }
 .forum-card-copy .text-link { margin-top:12px; }

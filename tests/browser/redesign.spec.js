@@ -239,11 +239,13 @@ test('resubmitting with an invalid month clears the previous day error', async (
   await page.locator('input[name="year"]').fill('1990');
   await month.press('Enter');
   await expect(day).toBeFocused();
-  await month.fill('13');
-  await month.press('Enter');
-  await expect(month).toBeFocused();
-  await expect(day).toHaveAttribute('aria-invalid', 'false');
-  await expect(month).toHaveAttribute('aria-invalid', 'true');
+  for (const value of ['13', '1.5', '2e0']) {
+    await month.fill(value);
+    await month.press('Enter');
+    await expect(month).toBeFocused();
+    await expect(day).toHaveAttribute('aria-invalid', 'false');
+    await expect(month).toHaveAttribute('aria-invalid', 'true');
+  }
 });
 
 test('archive day headings remain available in keyboard disclosures', async ({ page }) => {
@@ -255,4 +257,42 @@ test('archive day headings remain available in keyboard disclosures', async ({ p
   await expect(day).toBeHidden();
   await summaries.first().press('Space');
   await expect(day).toBeVisible();
+});
+
+test('archive keeps keyboard focus if an event disappears', async ({ page }) => {
+  const data = [{ ...events[0], id: 'future', status: 'upcoming' }, ...events.map(e => ({ ...e, status: 'past' }))];
+  await page.route('**/api/events', route => route.fulfill({ json: { events: data } }));
+  await page.goto('/forums/');
+  const archive = page.locator('[data-past-events]');
+  const links = archive.locator('a');
+  await expect(links).toHaveCount(2);
+  await links.first().focus();
+  for (const count of [1, 0]) {
+    data.splice(1, 1);
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await expect(links).toHaveCount(count);
+    await expect(count ? links.first() : archive).toBeFocused();
+  }
+});
+
+test('late poster downloads keep mobile event text in place', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  await page.route('**/img/*.webp', async route => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto('/forums/', { waitUntil: 'domcontentloaded' });
+  const posters = page.locator('.forum-card-image');
+  await expect(posters).toHaveCount(2);
+  await page.evaluate(() => document.fonts.ready);
+  const positions = () => page.locator('.forum-card-copy').evaluateAll(nodes => nodes.map(n => n.getBoundingClientRect().top + scrollY));
+  const before = await positions();
+  release();
+  for (const poster of await posters.all()) {
+    await poster.scrollIntoViewIfNeeded();
+    await poster.evaluate(img => img.decode());
+  }
+  expect(await positions()).toEqual(before);
 });
