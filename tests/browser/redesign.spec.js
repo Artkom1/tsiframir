@@ -117,6 +117,11 @@ test('archive deep link reaches the event list', async ({ page }) => {
 test('both compatibility dates must exist before tracking or calculating', async ({ page }) => {
   await page.goto('/tools/');
   await page.locator('.module-tab[data-calculator="compatibility"]').click();
+  const first = page.locator('input[name="person1Data"]');
+  await first.fill('31.02.1990 Иванов Иван');
+  await page.locator('input[name="person2Data"]').press('Enter');
+  await expect(first).toBeFocused();
+  await expect(page.locator('[data-field="person1Data"]')).toHaveText('Некорректная дата');
   for (const invalid of ['person1Data', 'person2Data']) {
     for (const key of ['person1Data', 'person2Data']) {
       await page.locator('input[name="' + key + '"]').fill(key === invalid ? '31.02.1990 Петров Иван' : sample[key]);
@@ -204,4 +209,22 @@ test('missing calculator assets allow retry without a script exception', async (
     await expect(page.locator('.calculator-select')).toHaveValue('personalMatrix');
   }
   expect(errors).toEqual([]);
+});
+
+test('archive and dates remain accessible when event scripts fail', async ({ page }) => {
+  for (const script of ['forums', 'events']) {
+    const pattern = new RegExp('/assets/js/' + script + '[.]js');
+    await page.route(pattern, route => route.abort());
+    for (const path of ['/', '/forums/']) {
+      await page.goto(path);
+      await expect(page.locator('[data-upcoming-events]')).toContainText('обновите страницу');
+      await expect(page.locator('[data-past-events]')).not.toContainText('Загружаем');
+      const archive = page.locator('[data-event-fallback]');
+      await expect(archive).toBeVisible();
+      await expect(archive.locator('a')).toHaveCount(2);
+      await expect(archive).toContainText('1 ноября 2026');
+      await expect(archive).toContainText('13–14 июня 2026');
+    }
+    await page.unroute(pattern);
+  }
 });

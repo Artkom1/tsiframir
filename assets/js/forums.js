@@ -112,5 +112,7 @@ async function update() {
     pastRoot.replaceChildren(text('p', 'Архив событий временно недоступен. Попробуйте обновить страницу позднее.', 'materials-state'));
   }
 }
+upcomingRoot.replaceChildren(text('p', 'Загружаем расписание…'));
+pastRoot.replaceChildren(text('p', 'Загружаем архив событий…', 'materials-state'));
 update();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });

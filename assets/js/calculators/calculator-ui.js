@@ -392,17 +392,15 @@ const CalculatorUI = (() => {
       const person2Parsed = parseDateName(data.person2Data);
 
 
-      if (!person1Parsed) {
-        showFieldError('person1Data', 'Неправильный формат. Используйте: 30.07.1982 Петров Иван Иванович');
-        return focusError();
-      }
-
-      if (!person2Parsed) {
-        showFieldError('person2Data', 'Неправильный формат. Используйте: 15.03.1985 Иванова Анна Сергеевна');
-        return focusError();
-      }
-
-      for (const [field, person] of [['person1Data', person1Parsed], ['person2Data', person2Parsed]]) {
+      const people = [
+        ['person1Data', person1Parsed, '30.07.1982 Петров Иван Иванович'],
+        ['person2Data', person2Parsed, '15.03.1985 Иванова Анна Сергеевна']
+      ];
+      for (const [field, person, example] of people) {
+        if (!person) {
+          showFieldError(field, 'Неправильный формат. Используйте: ' + example);
+          return focusError();
+        }
         const date = CalculatorValidation.validateDate(person.day, person.month, person.year);
         if (!date.valid) {
           showFieldError(field, date.error);
