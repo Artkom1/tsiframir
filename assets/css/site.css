@@ -131,7 +131,7 @@ h1,h2 { letter-spacing:-.03em; text-wrap:balance; }
 .person-copy .button-row { margin:0; }
 .proof-note { font-size:.84rem; color:var(--muted); margin:24px 0 0; }
 .folio { display:flex; flex-wrap:wrap; gap:8px; margin-top:24px; border-top:1px solid #cabcaa; padding-top:22px; text-decoration:none; align-items:center; font-weight:650; }
-.folio img { height:clamp(52px,5vw,80px); box-shadow:1px 3px 6px #24160328; }
+.folio img { width:auto; height:clamp(52px,5vw,80px); box-shadow:1px 3px 6px #24160328; }
 .folio span { margin-left:12px; }
 .manifesto,.directions { display:grid; grid-template-columns:40% 1fr; gap:8%; }
 .manifesto-copy { font-size:1.17rem; }
@@ -151,6 +151,10 @@ h1,h2 { letter-spacing:-.03em; text-wrap:balance; }
 .books-row { display:grid; grid-template-columns:repeat(5,1fr); align-items:start; gap:clamp(22px,3.8vw,60px); }
 .book-entry,.book { min-width:0; overflow-wrap:anywhere; }
 .book { display:block; width:100%; list-style:none; background:none; padding:0; border:0; cursor:pointer; text-align:left; color:var(--ink); perspective:900px; }
+@supports (grid-template-rows:subgrid) {
+  button.book { display:grid; grid-row:span 3; grid-template-rows:subgrid; row-gap:0; align-self:stretch; align-items:start; }
+  button.book img { align-self:end; }
+}
 .book::-webkit-details-marker { display:none; }
 .book > span { display:block; margin-top:10px; font-size:.9rem; font-weight:600; color:var(--gold-dark); }
 .book:is(:hover,:focus-visible) > span { text-decoration:underline; text-underline-offset:4px; }
@@ -167,6 +171,7 @@ html:has(.book-dialog[open]) { overflow:hidden; }
 @media(max-width:640px) {
   .book-content { grid-template-columns:26% minmax(0,1fr); align-items:center; }
   .book-content img { grid-row:auto; }
+  .book-content h3 { font-size:clamp(1.3rem,6.6vw,1.65rem); }
   .book-description { grid-column:1/-1; }
   .book-info .text-link { white-space:normal; }
 }

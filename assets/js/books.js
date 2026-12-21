@@ -2,7 +2,9 @@ const dialog = document.querySelector('.book-dialog');
 
 // Leave the inline descriptions intact in browsers without native dialogs.
 if (dialog?.showModal) {
-  const cover = dialog.querySelector('img');
+  const cover = new Image();
+  cover.alt = '';
+  dialog.querySelector('.book-content').prepend(cover);
   const title = dialog.querySelector('#book-title');
   const description = dialog.querySelector('.book-description');
   for (const entry of document.querySelectorAll('.book-entry')) {

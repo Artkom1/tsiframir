@@ -7,12 +7,12 @@ test('each book opens its own description before any email action', async ({ pag
   const descriptions = new Set();
   for (const [index, book] of (await books.all()).entries()) {
     const title = await book.locator('strong').innerText();
-    const cover = await book.locator('img').getAttribute('src');
+    const cover = await book.locator('img').evaluate(image => image.src);
     if (index % 2) await book.press('Enter');
     else await book.locator('img').click();
     const dialog = page.getByRole('dialog', { name: title });
     await expect(dialog).toBeVisible();
-    await expect(dialog.locator('img')).toHaveAttribute('src', cover);
+    await expect(dialog.locator('img')).toHaveJSProperty('src', cover);
     const description = await dialog.locator('p').innerText();
     expect(description.length).toBeGreaterThan(80);
     descriptions.add(description);
@@ -28,9 +28,9 @@ test('each book opens its own description before any email action', async ({ pag
 });
 
 test('book descriptions remain available without scripts', async ({ browser, baseURL }) => {
-  const page = await browser.newPage({ javaScriptEnabled: false });
+  const page = await browser.newPage({ javaScriptEnabled: false, reducedMotion: 'reduce' });
   await page.goto(baseURL + '/#books');
-  await page.locator('.book').first().click();
+  await page.locator('summary.book').first().press('Enter');
   await expect(page.locator('.book-info p').first()).toBeVisible();
   await page.close();
 });
