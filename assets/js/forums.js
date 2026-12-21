@@ -57,7 +57,10 @@ function focusSchedule() {
 async function update() {
   const current = ++request;
   const warning = upcomingRoot.querySelector('[data-stale]');
-  warning?.setAttribute('aria-busy', 'true');
+  if (warning) {
+    warning.setAttribute('aria-busy', 'true');
+    warning.querySelector('p').textContent = 'Обновляем расписание…';
+  }
   try {
     const events = await getPublicEvents();
     if (current !== request || (!warning && snapshot === JSON.stringify(events))) return;
@@ -83,6 +86,7 @@ async function update() {
   } catch (_) {
     if (current !== request) return;
     if (warning) {
+      warning.querySelector('p').textContent = 'Повторная попытка не удалась. Данные могут быть устаревшими.';
       warning.setAttribute('aria-busy', 'false');
       return;
     }

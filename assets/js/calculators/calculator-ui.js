@@ -372,6 +372,8 @@ const CalculatorUI = (() => {
       return;
     }
 
+    const focusError = () => formContainer.querySelector('[aria-invalid="true"]')?.focus();
+
     // Autofill may change fields without an input event.
     invalidateResult();
     // Get all input fields
@@ -392,19 +394,19 @@ const CalculatorUI = (() => {
 
       if (!person1Parsed) {
         showFieldError('person1Data', 'Неправильный формат. Используйте: 30.07.1982 Петров Иван Иванович');
-        return;
+        return focusError();
       }
 
       if (!person2Parsed) {
         showFieldError('person2Data', 'Неправильный формат. Используйте: 15.03.1985 Иванова Анна Сергеевна');
-        return;
+        return focusError();
       }
 
       for (const [field, person] of [['person1Data', person1Parsed], ['person2Data', person2Parsed]]) {
         const date = CalculatorValidation.validateDate(person.day, person.month, person.year);
         if (!date.valid) {
           showFieldError(field, date.error);
-          return;
+          return focusError();
         }
       }
 
@@ -442,7 +444,7 @@ const CalculatorUI = (() => {
       for (const [fieldName, error] of Object.entries(validation.errors)) {
         showFieldError(fieldName, error);
       }
-      return;
+      return focusError();
     }
 
     if (data.day && data.month && data.year) {
@@ -450,7 +452,7 @@ const CalculatorUI = (() => {
       if (!date.valid) {
         showFieldError('day', date.error);
         formContainer.querySelector('[name="day"]').dataset.calendarError = 'true';
-        return;
+        return focusError();
       }
     }
 

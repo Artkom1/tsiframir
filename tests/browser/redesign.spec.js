@@ -62,6 +62,9 @@ test('events recover after failure, list only public records and keep the focuse
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(page.locator('[data-stale]')).toBeVisible();
   await expect(link).toBeFocused();
+  await page.locator('[data-stale] button').click();
+  await expect(page.locator('[data-stale] p')).toContainText('Повторная попытка не удалась');
+  await expect(page.locator('[data-stale] button')).toBeFocused();
   recover = true;
   await page.locator('[data-stale] button').click();
   await expect(page.locator('[data-stale]')).toHaveCount(0);
@@ -118,7 +121,8 @@ test('both compatibility dates must exist before tracking or calculating', async
     for (const key of ['person1Data', 'person2Data']) {
       await page.locator('input[name="' + key + '"]').fill(key === invalid ? '31.02.1990 Петров Иван' : sample[key]);
     }
-    await page.locator('.calculator-form .btn-primary').click();
+    await page.locator('input[name="' + (invalid === 'person1Data' ? 'person2Data' : 'person1Data') + '"]').press('Enter');
+    await expect(page.locator('input[name="' + invalid + '"]')).toBeFocused();
     await expect(page.locator('[data-field="' + invalid + '"]')).toHaveText('Некорректная дата');
     expect(await page.evaluate(() => CalculatorUI.getLastResult())).toBeNull();
     expect(await page.evaluate(() => (window.dataLayer || []).some(x => x.event === 'calculator_start'))).toBe(false);
@@ -159,6 +163,7 @@ test('late optional analysis cannot enter a newer result or another module', asy
   await day.fill('31');
   await month.fill('2');
   await submit.click();
+  await expect(day).toBeFocused();
   await expect(day).toHaveAttribute('aria-invalid', 'true');
   expect(await page.evaluate(() => {
     window.deliver();
@@ -186,4 +191,17 @@ test('interest form starts even with legacy media query listeners', async ({ pag
   });
   await page.goto('/forums/');
   await expect(page.locator('[data-interest-form] [name="startedAt"]')).toHaveValue(/^\d+$/);
+});
+
+test('missing calculator assets allow retry without a script exception', async ({ page }) => {
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  for (const asset of ['calculator-core', 'calculator-registry', 'calculator-validation', 'calculator-ui', 'calculators']) {
+    await page.route('**/' + asset + '.js*', route => route.abort(), { times: 1 });
+    await page.goto('/tools/');
+    await expect(page.getByRole('alert')).toContainText('Не удалось загрузить');
+    await page.getByRole('link', { name: 'Повторить загрузку' }).click();
+    await expect(page.locator('.calculator-select')).toHaveValue('personalMatrix');
+  }
+  expect(errors).toEqual([]);
 });

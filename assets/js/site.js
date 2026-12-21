@@ -87,6 +87,23 @@ if (interestForm) {
   });
 }
 
+// Deferred calculator scripts have either finished or failed by DOMContentLoaded.
+const calculator = document.querySelector('.center-of-codes');
+if (calculator) {
+  document.addEventListener('DOMContentLoaded', () => {
+    if (calculator.dataset.ready) return;
+    const message = document.createElement('p');
+    message.setAttribute('role', 'alert');
+    message.textContent = 'Не удалось загрузить калькуляторы. Проверьте подключение к интернету.';
+    const retry = document.createElement('a');
+    retry.href = '/tools/';
+    retry.className = 'button';
+    retry.textContent = 'Повторить загрузку';
+    calculator.removeAttribute('aria-labelledby');
+    calculator.replaceChildren(message, retry);
+  }, { once: true });
+}
+
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 let effects;
 async function syncMotion() {
