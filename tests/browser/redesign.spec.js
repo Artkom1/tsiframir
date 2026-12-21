@@ -58,6 +58,14 @@ test('events recover after failure, list only public records and keep the focuse
   await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
   await expect(page.locator('[data-status="live"] h3')).toHaveText('Updated');
   await expect(link).toBeFocused();
+  recover = false;
+  await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+  await expect(page.locator('[data-stale]')).toBeVisible();
+  await expect(link).toBeFocused();
+  recover = true;
+  await page.locator('[data-stale] button').click();
+  await expect(page.locator('[data-stale]')).toHaveCount(0);
+  await expect(page.locator('[data-upcoming-events] a').first()).toBeFocused();
 });
 
 test('static instrument and keyboard menu on narrow screens', async ({ page }) => {
@@ -145,6 +153,21 @@ test('late optional analysis cannot enter a newer result or another module', asy
   for (const key of ['day', 'month', 'year']) await page.locator('input[name="' + key + '"]').fill(sample[key]);
   const submit = page.locator('.calculator-form .btn-primary');
   await submit.click();
+  await page.locator('.btn-ai').click();
+  const day = page.locator('input[name="day"]');
+  const month = page.locator('input[name="month"]');
+  await day.fill('31');
+  await month.fill('2');
+  await submit.click();
+  await expect(day).toHaveAttribute('aria-invalid', 'true');
+  expect(await page.evaluate(() => {
+    window.deliver();
+    return window.pending.aborted && CalculatorUI.getLastResult() === null;
+  })).toBe(true);
+  await expect(page.locator('.result-empty')).toHaveCount(1);
+  await month.fill('3');
+  await expect(day).toHaveAttribute('aria-invalid', 'false');
+  await submit.click();
   for (const action of [submit, page.locator('.module-tab[data-calculator="personalMatrix"]')]) {
     await page.locator('.btn-ai').click();
     await action.click();
@@ -154,4 +177,13 @@ test('late optional analysis cannot enter a newer result or another module', asy
     })).toBe(true);
     await expect(page.locator('.ai-analysis-section')).toHaveCount(0);
   }
+});
+
+test('interest form starts even with legacy media query listeners', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.matchMedia.bind(window);
+    window.matchMedia = query => Object.defineProperty(original(query), 'addEventListener', { value: undefined });
+  });
+  await page.goto('/forums/');
+  await expect(page.locator('[data-interest-form] [name="startedAt"]')).toHaveValue(/^\d+$/);
 });

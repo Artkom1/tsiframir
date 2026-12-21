@@ -12,10 +12,10 @@ Generated source PNGs are in `/home/mikhail/.codex/generated_images/01a13e7d-ce2
 
 ## Verification and release
 
-Task evidence and reviewed release helpers: `/home/mikhail/tsiframir-seminar-photos-evidence-20261015/`. Use `package-release.py` and `deploy-reviewed-release.py` adapted from the previous release. The release helper's exact hash and final archive manifest must be included in the fresh independent Astra xhigh final review.
+Task evidence and reviewed release helpers: `/home/mikhail/tsiframir-seminar-photos-evidence-20261015/`. Use `package-release.py` and `deploy-reviewed-release.py` adapted from the previous release. The release helper's exact hash and final archive manifest must be included in the fresh independent gpt-6.3-astra high final review.
 
-1. Early fresh Astra xhigh review of the coherent diff, concurrent with scoped unit and layout checks. Resolve findings; review expires after changes.
-2. Freeze a clean final commit; fresh independent Astra xhigh review and one complete gate (`npm test`, `npm run test:browser`, production build and exact-commit archive hash manifest). Capture seminar and catalogue at 375/768/1440, inspect both illustrations, real author portrait, keyboard access, no overflow and same-origin loading.
+1. Early fresh gpt-6.3-astra high review of the coherent diff, concurrent with scoped unit and layout checks. Resolve findings; review expires after changes.
+2. Freeze a clean final commit; fresh independent gpt-6.3-astra high review and one complete gate (`npm test`, `npm run test:browser`, production build and exact-commit archive hash manifest). Capture seminar and catalogue at 375/768/1440, inspect both illustrations, real author portrait, keyboard access, no overflow and same-origin loading.
 3. Read-only baseline: require current site symlink to equal the base above; record website health and existing nginx PID/vhost hashes, app content hash, and original dirty checkout. Do not read or modify production environment values.
 4. Push only the reviewed feature branch after review PASS and gates. Package only `api`, `assets/data/events.json`, `public-dist`, `scripts/serve-production.js`, `scripts/existing-ai-backend.js`, `package.json`; exclude dependencies. Verify every packaged byte against final HEAD, reject links/unsafe paths/duplicates, verify archive SHA256 after upload.
 5. Extract into a new root-owned `/opt/tsiframir-site/releases/<FINAL_SHA>` (directories0755/files0644), verify syntax with the existing Node runtime and unprivileged-service permissions. Atomically switch `/opt/tsiframir-site/current`; restart only `tsiframir-site.service`.

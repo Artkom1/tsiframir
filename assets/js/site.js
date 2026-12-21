@@ -1,4 +1,4 @@
-import { track } from './analytics.js';
+import { track } from './analytics.js?v=20261221';
 
 document.documentElement.classList.add('js');
 
@@ -26,24 +26,6 @@ mobileMenuQuery.addEventListener?.('change', (event) => { if (!event.matches) se
 document.addEventListener('focusin', event => {
   if (menu?.classList.contains('is-open') && !menu.contains(event.target) && event.target !== menuButton) setMenu(false);
 });
-
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-let effects;
-async function syncMotion() {
-  effects?.abort();
-  if (reduced.matches) return;
-  const controller = new AbortController();
-  effects = controller;
-  try {
-    const { enhance } = await import('./motion-effects.js');
-    if (!controller.signal.aborted) enhance(controller.signal);
-  } catch (error) {
-    controller.abort();
-    console.warn('Motion unavailable', error);
-  }
-}
-syncMotion();
-reduced.addEventListener('change', syncMotion);
 
 const observedCards = new Set();
 const cardObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
@@ -104,3 +86,22 @@ if (interestForm) {
     }
   });
 }
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let effects;
+async function syncMotion() {
+  effects?.abort();
+  if (reduced.matches) return;
+  const controller = new AbortController();
+  effects = controller;
+  try {
+    const { enhance } = await import('./motion-effects.js');
+    if (!controller.signal.aborted) enhance(controller.signal);
+  } catch (error) {
+    controller.abort();
+    console.warn('Motion unavailable', error);
+  }
+}
+syncMotion();
+if (reduced.addEventListener) reduced.addEventListener('change', syncMotion);
+else reduced.addListener?.(syncMotion);

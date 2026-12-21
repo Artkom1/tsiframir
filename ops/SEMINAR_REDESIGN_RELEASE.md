@@ -16,8 +16,8 @@ The seminar's changed CSS/JS and catalogue stylesheet use the release query `v=2
 
 ## Gates
 
-1. Early fresh Astra xhigh review of the first coherent commit, concurrent with scoped unit and browser checks. Resolve findings.
-2. Freeze final clean commit; obtain a fresh independent Astra xhigh exact-diff review. Run one complete release gate: `npm test`, `npm run test:browser`, production build, archive membership/hash manifest verification. Check 375/768/1440 layouts, source-photo crop, keyboard access, no overflow, image loading and no external critical requests.
+1. Early fresh gpt-6.3-astra high review of the first coherent commit, concurrent with scoped unit and browser checks. Resolve findings.
+2. Freeze final clean commit; obtain a fresh independent gpt-6.3-astra high exact-diff review. Run one complete release gate: `npm test`, `npm run test:browser`, production build, archive membership/hash manifest verification. Check 375/768/1440 layouts, source-photo crop, keyboard access, no overflow, image loading and no external critical requests.
 3. Build locally. Package only `api`, `assets/data/events.json`, `public-dist`, `scripts/serve-production.js`, `scripts/existing-ai-backend.js`, `package.json`; no node_modules or development dependencies. Record SHA256/size and file manifest for the exact final commit. Compare unchanged public assets and June data against base. Push only the reviewed feature branch; never release old main.
 
 ## Deployment after review PASS and local gates

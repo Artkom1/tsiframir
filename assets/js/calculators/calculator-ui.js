@@ -6,6 +6,11 @@
 const CalculatorUI = (() => {
   let currentCalculatorId = 'personalMatrix';
   let lastResult = null;
+  const invalidateResult = () => {
+    if (!lastResult && !analysisRequest) return;
+    lastResult = null;
+    renderEmpty(document.querySelector('.result-area'));
+  };
   let analysisRequest;
 
   const cancelAnalysis = () => {
@@ -367,6 +372,8 @@ const CalculatorUI = (() => {
       return;
     }
 
+    // Autofill may change fields without an input event.
+    invalidateResult();
     // Get all input fields
     const inputs = formContainer.querySelectorAll('input');
     const data = {};
@@ -442,6 +449,7 @@ const CalculatorUI = (() => {
       const date = CalculatorValidation.validateDate(Number(data.day), Number(data.month), Number(data.year));
       if (!date.valid) {
         showFieldError('day', date.error);
+        formContainer.querySelector('[name="day"]').dataset.calendarError = 'true';
         return;
       }
     }
@@ -453,6 +461,7 @@ const CalculatorUI = (() => {
     });
     formContainer.querySelectorAll('.form-input').forEach((input) => {
       input.classList.remove('error');
+      delete input.dataset.calendarError;
       input.setAttribute('aria-invalid', 'false');
     });
 
@@ -488,6 +497,7 @@ const CalculatorUI = (() => {
 
     if (input) {
       input.classList.add('error');
+      delete input.dataset.calendarError;
       input.setAttribute('aria-invalid', 'true');
     }
     if (errorEl) {
@@ -506,6 +516,7 @@ const CalculatorUI = (() => {
 
     if (input) {
       input.classList.remove('error');
+      delete input.dataset.calendarError;
       input.setAttribute('aria-invalid', 'false');
     }
     if (errorEl) {
@@ -1347,7 +1358,12 @@ const CalculatorUI = (() => {
     // Add input event listeners for error clearing
     formContainer.addEventListener('input', (e) => {
       if (e.target.classList.contains('form-input')) {
+        invalidateResult();
         clearFieldError(e.target.name);
+        if (['month', 'year'].includes(e.target.name) && formContainer.querySelector('[data-calendar-error]')) {
+          const values = ['day', 'month', 'year'].map(key => Number(formContainer.querySelector('input[name="' + key + '"]').value));
+          if (CalculatorValidation.validateDate(...values).valid) clearFieldError('day');
+        }
       }
     });
 

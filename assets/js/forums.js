@@ -56,9 +56,11 @@ function focusSchedule() {
 
 async function update() {
   const current = ++request;
+  const warning = upcomingRoot.querySelector('[data-stale]');
+  warning?.setAttribute('aria-busy', 'true');
   try {
     const events = await getPublicEvents();
-    if (current !== request || snapshot === JSON.stringify(events)) return;
+    if (current !== request || (!warning && snapshot === JSON.stringify(events))) return;
     const upcoming = events.filter(event => ['upcoming', 'live'].includes(event.status))
       .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
     const past = events.filter(event => ['past', 'cancelled'].includes(event.status));
@@ -79,10 +81,23 @@ async function update() {
     }
     snapshot = JSON.stringify(events);
   } catch (_) {
-    if (current !== request || snapshot) return;
+    if (current !== request) return;
+    if (warning) {
+      warning.setAttribute('aria-busy', 'false');
+      return;
+    }
     const restore = scheduleHasFocus() && !fallback.contains(document.activeElement);
     const retry = text('button', 'Повторить загрузку', 'button button-secondary');
     retry.type = 'button';
+    if (snapshot) {
+      const notice = text('div', '', 'materials-state');
+      notice.dataset.stale = '';
+      notice.setAttribute('role', 'status');
+      retry.addEventListener('click', update);
+      notice.append(text('p', 'Не удалось обновить расписание. Данные могут быть устаревшими.'), retry);
+      upcomingRoot.prepend(notice);
+      return;
+    }
     retry.addEventListener('click', () => {
       upcomingRoot.replaceChildren(text('p', 'Загружаем расписание…'));
       focusSchedule();
