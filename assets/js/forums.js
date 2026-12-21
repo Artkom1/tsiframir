@@ -20,7 +20,11 @@ function eventCard(event) {
     image.loading = 'lazy';
     image.alt = '';
     image.src = event.heroImage;
-    article.append(image);
+    const frame = document.createElement('div');
+    frame.className = 'forum-art';
+    frame.style.backgroundImage = `url("${image.src}")`;
+    frame.append(image);
+    article.append(frame);
   }
   article.dataset.status = event.status;
   const copy = document.createElement('div');

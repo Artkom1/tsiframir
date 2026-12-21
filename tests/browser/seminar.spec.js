@@ -54,7 +54,7 @@ for (const width of [320, 375, 768, 1440]) test(`seminar layout, resources and k
 for (const width of [375, 768, 1440]) test(`catalogue shows both complete event graphics at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto('/forums/');
-  await expect(page.locator('link[rel=stylesheet]')).toHaveAttribute('href', '/assets/css/site.css?v=20261221');
+  await expect(page.locator('link[rel=stylesheet]')).toHaveAttribute('href', '/assets/css/site.css?v=20261221-2');
   const cards = page.locator('.forum-card-image');
   await expect(cards).toHaveCount(2);
   for (const card of await cards.all()) {
