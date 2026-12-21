@@ -1,0 +1,388 @@
+{
+  "personalMatrix": {
+    "success": true,
+    "method": "personalMatrix",
+    "inputs": {
+      "day": 4,
+      "month": 9,
+      "year": 1990,
+      "surname": "Петров",
+      "name": "Иван",
+      "patronymic": "Иванович"
+    },
+    "calculation": {
+      "birthDate": {
+        "digits": [
+          "0",
+          "4",
+          "0",
+          "9",
+          "1",
+          "9",
+          "9",
+          "0"
+        ],
+        "sum": 32,
+        "reductionSteps": [
+          32,
+          5
+        ],
+        "intermediate": 32,
+        "final": 5
+      },
+      "fullName": {
+        "textProcessed": "ПЕТРОВИВАНИВАНОВИЧ",
+        "letterToNumber": [
+          "П=17",
+          "Е=6",
+          "Т=20",
+          "Р=18",
+          "О=16",
+          "В=3",
+          "И=10",
+          "В=3",
+          "А=1",
+          "Н=15",
+          "И=10",
+          "В=3",
+          "А=1",
+          "Н=15",
+          "О=16",
+          "В=3",
+          "И=10",
+          "Ч=25"
+        ],
+        "sum": 192,
+        "reductionSteps": [
+          192,
+          12,
+          3
+        ],
+        "intermediate": 192,
+        "final": 3
+      },
+      "expression": {
+        "sum": 8,
+        "reductionSteps": [
+          8
+        ],
+        "final": 8
+      }
+    },
+    "output": {
+      "destiny": {
+        "number": 5,
+        "meaning": "карма родовых миров"
+      },
+      "personality": {
+        "number": 3,
+        "meaning": "духовность"
+      },
+      "expression": {
+        "number": 8,
+        "meaning": "зависимость"
+      }
+    },
+    "trace": [
+      "<strong>👤 Персональная матрица</strong>",
+      "<strong>Дата рождения:</strong> 04.09.1990",
+      "<strong>Полное имя:</strong> Петров Иван Иванович",
+      "",
+      "<strong>1️⃣ Число судьбы (по дате):</strong> 5",
+      "   Значение: карма родовых миров",
+      "",
+      "<strong>2️⃣ Число личности (по имени):</strong> 3",
+      "   Значение: духовность",
+      "",
+      "<strong>3️⃣ Число выражения/внутреннего предназначения:</strong> 5 + 3 = 8 → 8",
+      "   Значение: зависимость"
+    ]
+  },
+  "birthDate": {
+    "success": true,
+    "method": "birthDate",
+    "inputs": {
+      "day": 4,
+      "month": 9,
+      "year": 1990
+    },
+    "calculation": {
+      "digits": [
+        "0",
+        "4",
+        "0",
+        "9",
+        "1",
+        "9",
+        "9",
+        "0"
+      ],
+      "sum": 32,
+      "reductionSteps": [
+        32,
+        5
+      ],
+      "intermediate": 32,
+      "final": 5
+    },
+    "output": {
+      "primary": 32,
+      "secondary": 5,
+      "meaning": "карма родовых миров"
+    },
+    "trace": [
+      "Дата рождения: 04.09.1990",
+      "Цифры даты: 0 + 4 + 0 + 9 + 1 + 9 + 9 + 0",
+      "Сумма всех цифр: 32 = <span class=\"trace-highlight\">32</span>",
+      "Редукция: 3 + 2 = <span class=\"trace-highlight\">5</span>"
+    ]
+  },
+  "fullName": {
+    "success": true,
+    "method": "fullName",
+    "inputs": {
+      "surname": "Петров",
+      "name": "Иван",
+      "patronymic": "Иванович"
+    },
+    "calculation": {
+      "textProcessed": "ПЕТРОВИВАНИВАНОВИЧ",
+      "letterToNumber": [
+        "П=17",
+        "Е=6",
+        "Т=20",
+        "Р=18",
+        "О=16",
+        "В=3",
+        "И=10",
+        "В=3",
+        "А=1",
+        "Н=15",
+        "И=10",
+        "В=3",
+        "А=1",
+        "Н=15",
+        "О=16",
+        "В=3",
+        "И=10",
+        "Ч=25"
+      ],
+      "sum": 192,
+      "reductionSteps": [
+        192,
+        12,
+        3
+      ],
+      "intermediate": 192,
+      "final": 3
+    },
+    "output": {
+      "primary": 192,
+      "secondary": 3,
+      "meaning": "духовность"
+    },
+    "trace": [
+      "Полное имя: Петров Иван Иванович",
+      "Буквы в числа: П=17 + Е=6 + Т=20 + Р=18 + О=16 + В=3 + И=10 + В=3 + А=1 + Н=15 + И=10 + В=3 + А=1 + Н=15 + О=16 + В=3 + И=10 + Ч=25",
+      "Сумма: (18 букв) = <span class=\"trace-highlight\">192</span>",
+      "Редукция: 1 + 9 + 2 = <span class=\"trace-highlight\">12</span>",
+      "Редукция: 1 + 2 = <span class=\"trace-highlight\">3</span>"
+    ]
+  },
+  "compatibility": {
+    "success": true,
+    "method": "compatibility",
+    "inputs": {
+      "person1": "Петров Иван",
+      "person2": "Иванова Анна"
+    },
+    "calculation": {
+      "person1Code": 3,
+      "person2Code": 5,
+      "codeDifference": 2,
+      "compatibilityPercent": 78
+    },
+    "output": {
+      "person1": {
+        "name": "Петров Иван",
+        "code": 3,
+        "meaning": "духовность"
+      },
+      "person2": {
+        "name": "Иванова Анна",
+        "code": 5,
+        "meaning": "карма родовых миров"
+      },
+      "compatibility": {
+        "percent": 78,
+        "level": "Отличная",
+        "description": "Отличная совместимость. Потребуется работа над взаимопониманием и уважением различий."
+      },
+      "extendedAnalysis": {
+        "matrixScores": {
+          "lifePath": 78,
+          "union": 8,
+          "difference": 2,
+          "combined": 79
+        },
+        "unionType": {
+          "name": "Интенсивный союз",
+          "desc": "Сильная энергия, требует осознанного управления"
+        },
+        "energyBalance": {
+          "person1Role": "Поддержка и забота",
+          "person2Role": "Инициатива и вдохновение",
+          "description": "Первый создаёт основу, второй вносит динамику"
+        },
+        "favorableMonths": [
+          "Август",
+          "Май"
+        ],
+        "phases": {
+          "current": "Воссоединение",
+          "nextMajor": 0,
+          "description": "Отношения проходят циклические фазы развития"
+        },
+        "lessons": {
+          "person1": "Выражать себя и развивать коммуникацию",
+          "person2": "Развивать гибкость, адаптивность и свободу",
+          "union": "Управлять властью, материальными ресурсами и успехом"
+        }
+      }
+    },
+    "trace": [
+      "Петров Иван: код <span class=\"trace-highlight\">3</span> → \"духовность\"",
+      "Иванова Анна: код <span class=\"trace-highlight\">5</span> → \"карма родовых миров\"",
+      "Разница между кодами: 2",
+      "Совместимость: <span class=\"trace-highlight\">78%</span>"
+    ]
+  },
+  "wordCode": {
+    "success": true,
+    "method": "wordCode",
+    "inputs": {
+      "word": "Мир"
+    },
+    "calculation": {
+      "textProcessed": "МИР",
+      "letterToNumber": [
+        "М=14",
+        "И=10",
+        "Р=18"
+      ],
+      "sum": 42,
+      "reductionSteps": [
+        42,
+        6
+      ],
+      "intermediate": 42,
+      "final": 6
+    },
+    "output": {
+      "primary": 42,
+      "secondary": 6,
+      "meaning": "интуиция"
+    },
+    "trace": [
+      "Слово: Мир",
+      "Буквы в числа: М=14 + И=10 + Р=18",
+      "Сумма:  = <span class=\"trace-highlight\">42</span>",
+      "Редукция: 4 + 2 = <span class=\"trace-highlight\">6</span>"
+    ]
+  },
+  "lifeCycles": {
+    "success": true,
+    "method": "lifeCycles",
+    "inputs": {
+      "day": 4,
+      "month": 9,
+      "year": 1990
+    },
+    "calculation": {
+      "digits": [
+        0,
+        4,
+        0,
+        9,
+        1,
+        9,
+        9,
+        0
+      ],
+      "frequency": {
+        "1": 1,
+        "2": 0,
+        "3": 0,
+        "4": 1,
+        "5": 0,
+        "6": 0,
+        "7": 0,
+        "8": 0,
+        "9": 3
+      },
+      "totalLives": 8
+    },
+    "output": {
+      "totalLives": 8,
+      "lifeDescription": "Восьмая жизнь: независимость, неопределённость пути",
+      "dominantNumbers": [
+        {
+          "number": 9,
+          "frequency": 3,
+          "meaning": "альтруизм"
+        },
+        {
+          "number": 1,
+          "frequency": 1,
+          "meaning": "физическое тело"
+        },
+        {
+          "number": 4,
+          "frequency": 1,
+          "meaning": "социальная роль"
+        }
+      ]
+    },
+    "trace": [
+      "Дата: 04.09.1990",
+      "Все цифры: 0 + 4 + 0 + 9 + 1 + 9 + 9 + 0",
+      "Всего цифр: <span class=\"trace-highlight\">8</span> (столько жизней прожито)",
+      "Частота цифр: 1: 1x, 4: 1x, 9: 3x"
+    ]
+  },
+  "passportAnalysis": {
+    "success": true,
+    "method": "passportAnalysis",
+    "inputs": {
+      "series": "6556",
+      "number": "8187921"
+    },
+    "calculation": {
+      "series": "6556",
+      "number": "8187921",
+      "fullCode": "65568187921",
+      "digitSum": 58,
+      "reductionSteps": [
+        58,
+        13,
+        4
+      ],
+      "final": 4
+    },
+    "output": {
+      "primary": 58,
+      "secondary": 4,
+      "meaning": "социальная роль",
+      "seriesAnalysis": "Серия 6556 → 22",
+      "numberAnalysis": "Номер 8187921 → 36"
+    },
+    "trace": [
+      "Серия: 6556",
+      "Номер: 8187921",
+      "Все цифры: 6 + 5 + 5 + 6 + 8 + 1 + 8 + 7 + 9 + 2 + 1",
+      "Сумма: <span class=\"trace-highlight\">58</span>",
+      "Редукция: 5 + 8 = <span class=\"trace-highlight\">13</span>",
+      "Редукция: 1 + 3 = <span class=\"trace-highlight\">4</span>"
+    ]
+  }
+}

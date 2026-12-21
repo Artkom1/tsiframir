@@ -16,3 +16,12 @@ body .footer :is(a,p,span) { color:#fff; opacity:1; }
 :focus-visible { outline:3px solid #987037; outline-offset:3px; }
 @media(max-width:600px){ body .container { padding-inline:16px; } body .nav-logo { font-size:1.35rem; } }
 body .important-notice p,body .req-label { color:#475b6d; }
+body .navbar .nav-logo { display:inline-flex; align-items:center; gap:9px; letter-spacing:0; }
+body .navbar .seal { display:grid; place-items:center; width:1.55em; height:1.55em; padding-bottom:.15em; color:#ffdc99; background:#102b46; border:1px solid #faf8f2; outline:1px solid #ad8041; border-radius:50%; }
+body .nav-back, body .btn-group a { background:none; color:#102b46; box-shadow:none; border-radius:4px; padding:10px 0; }
+body main .nav-back,body .btn-group .btn-primary { background:#102b46; color:white; padding:12px 16px; text-decoration:none; }
+body .nav-back:hover,body .btn-group a:hover { transform:none; box-shadow:none; text-decoration:underline; }
+body .result-title { margin-top:1rem; }
+body main .notice-box a { color:#153d61; }
+body .footer :focus-visible { outline-color:#ffdc99; }
+@media(prefers-reduced-motion:reduce) { * { transition:none !important; scroll-behavior:auto !important; } }

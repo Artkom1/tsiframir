@@ -18,7 +18,7 @@ for (const width of [320, 375, 768, 1440]) test(`seminar layout, resources and k
   await expect(page.locator('#about')).not.toContainText('Его интерпретации не являются доказанными');
   await expect(page.locator('body')).not.toContainText('не входит в обязательную программу');
   await expect(page.locator('[data-checkout]')).toBeDisabled();
-  await expect(page.locator('[data-payment-notice]')).toContainText('Онлайн-оплата временно недоступна');
+  await expect(page.locator('[data-payment-notice]')).toContainText(quote().salesOpen ? 'Онлайн-оплата временно недоступна' : 'Новые заказы не принимаются');
   await expect(page.locator('.schedule li')).toHaveCount(5);
   await expect(page.locator('.hero-portrait img')).toHaveJSProperty('naturalWidth', 1024);
   await expect(page.locator('.hero-portrait img')).toHaveCSS('object-fit', 'contain');
@@ -74,7 +74,10 @@ for (const width of [375, 768, 1440]) test(`catalogue shows both complete event 
 test('server price survives arbitrary browser clock and timezone', async ({ browser }) => {
   const context = await browser.newContext({ timezoneId: 'Pacific/Honolulu' }); const page = await context.newPage();
   await page.clock.setFixedTime(new Date('2030-01-01T00:00:00Z'));
-  await page.goto(url); await expect(page.locator('[data-current-price]')).toHaveText(`${quote().amount} ₽`);
+  const historical = at('2026-10-25T18:00:00+03:00');
+  await page.route('**/api/seminar-quote', route => route.fulfill({ json: historical }));
+  await page.goto(url);
+  await expect(page.locator('[data-current-price]')).toHaveText(`${historical.amount} ₽`);
   await context.close();
 });
 

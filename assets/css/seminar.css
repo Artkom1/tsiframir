@@ -12,3 +12,6 @@ body[data-page="seminar"]{--ink:#16273b;--muted:#536173;--gold-dark:#785a22;--li
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}body[data-page="seminar"] *,body[data-page="seminar"] *::before,body[data-page="seminar"] *::after{transition:none!important;animation:none!important}}
 
 .registration-form .field-help,.registration-form .field-error{font-size:.875rem;line-height:1.5;margin:8px 0 0}.registration-form .field-help{color:var(--muted)}.registration-form .field-error{color:#a12328}.registration-form .field-error[hidden]{display:none}.registration-form input[aria-invalid="true"]{border-color:#a12328}.registration-form input{font-size:1rem}.hero-copy{min-width:0}.seminar-hero h1{overflow-wrap:break-word}
+@media (max-width:360px) {
+  .registration-form button { padding-inline:8px; font-size:.875rem; }
+}
