@@ -289,7 +289,7 @@
   height: 100%;
   background: linear-gradient(90deg, #4caf50, #8bc34a);
   border-radius: 6px;
-  
+
 }
 
 .compatibility-percent {
@@ -676,21 +676,6 @@
   }
 }
 
-/* Print Styles */
-@media print {
-  .module-selector,
-  .calculator-form,
-  .button-group,
-  .btn-ai {
-    display: none;
-  }
-
-  .result-panel {
-    box-shadow: none;
-    border: 1px solid #ccc;
-  }
-}
-
 [data-page=tools] .page-hero { padding:24px 0; }
 [data-page=tools] .page-hero h1 { font-size:clamp(2.4rem,4vw,4rem); margin-bottom:8px; }
 [data-page=tools] .page-hero .eyebrow { display:none; }
@@ -755,4 +740,20 @@
 @media(max-width:950px) {
   .module-selector { min-height:52px; }
   .center-of-codes:has(.calculator-form:empty) .worksheet { min-height:550px; }
+}
+
+/* Print Styles */
+@media print {
+  .center-of-codes { display: block; }
+  .module-selector,
+  .calculator-form,
+  .button-group,
+  .btn-ai {
+    display: none;
+  }
+
+  .result-panel {
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
 }

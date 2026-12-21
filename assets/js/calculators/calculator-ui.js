@@ -6,6 +6,12 @@
 const CalculatorUI = (() => {
   let currentCalculatorId = 'personalMatrix';
   let lastResult = null;
+  let analysisRequest;
+
+  const cancelAnalysis = () => {
+    analysisRequest?.abort();
+    analysisRequest = null;
+  };
 
   const trackCalculator = (eventName) => {
     if (typeof window.tsiframirTrack === 'function') {
@@ -66,7 +72,7 @@ const CalculatorUI = (() => {
     if (parts.length < 3) return null;
 
     const dateParts = parts[0].split('.');
-    if (dateParts.length !== 3) return null;
+    if (dateParts.length !== 3 || !dateParts.every(part => /^[0-9]+$/.test(part))) return null;
 
     const day = parseInt(dateParts[0], 10);
     const month = parseInt(dateParts[1], 10);
@@ -385,6 +391,14 @@ const CalculatorUI = (() => {
       if (!person2Parsed) {
         showFieldError('person2Data', 'Неправильный формат. Используйте: 15.03.1985 Иванова Анна Сергеевна');
         return;
+      }
+
+      for (const [field, person] of [['person1Data', person1Parsed], ['person2Data', person2Parsed]]) {
+        const date = CalculatorValidation.validateDate(person.day, person.month, person.year);
+        if (!date.valid) {
+          showFieldError(field, date.error);
+          return;
+        }
       }
 
       // Convert to registry format
@@ -946,6 +960,10 @@ const CalculatorUI = (() => {
       return;
     }
 
+    cancelAnalysis();
+    const controller = new AbortController();
+    analysisRequest = controller;
+    const timeout = setTimeout(() => controller.abort(), 30000);
     const originalText = button.textContent;
 
     try {
@@ -954,10 +972,6 @@ const CalculatorUI = (() => {
       button.style.opacity = '0.6';
 
       const apiUrl = '/api/ai-interpretation';
-
-      // Create timeout controller (30 second timeout)
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000);
 
       // Build request payload
       const payload = {
@@ -975,14 +989,13 @@ const CalculatorUI = (() => {
         signal: controller.signal
       });
 
-      clearTimeout(timeout);
-
 
       if (!response.ok) {
         throw new Error(`API returned status ${response.status}: ${response.statusText}`);
       }
 
       const result = await response.json();
+      if (analysisRequest !== controller || !button.isConnected) return;
 
       if (!result.success) {
         console.warn('API returned success=false');
@@ -999,6 +1012,7 @@ const CalculatorUI = (() => {
       button.style.display = 'none';
 
     } catch (error) {
+      if (analysisRequest !== controller || !button.isConnected) return;
       console.error('❌ Error requesting AI analysis:', error);
       console.error('Error type:', error.name);
       console.error('Error message:', error.message);
@@ -1006,7 +1020,7 @@ const CalculatorUI = (() => {
 
       // More specific error messages
       if (error.name === 'AbortError') {
-        showMessage('❌ Ошибка: Запрос истекшелся (30 сек). Сервер медленно отвечает. Попробуйте позже.', 'error');
+        showMessage('❌ Ошибка: Истекло время ожидания (30 сек). Сервер медленно отвечает. Попробуйте позже.', 'error');
       } else if (error.name === 'TypeError' && error.message.includes('fetch')) {
         showMessage('❌ Ошибка: fetch не работает. Проверьте сетевое соединение.', 'error');
       } else if (error.name === 'SyntaxError') {
@@ -1016,6 +1030,8 @@ const CalculatorUI = (() => {
       }
 
     } finally {
+      clearTimeout(timeout);
+      if (analysisRequest === controller) analysisRequest = null;
       button.disabled = false;
       button.textContent = originalText;
       button.style.opacity = '1';
@@ -1103,6 +1119,7 @@ const CalculatorUI = (() => {
    * Render result panel (handles different calculator types)
    */
   const renderResult = (container, result) => {
+    cancelAnalysis();
     const { output, trace, method } = result;
 
     // Render local interpretation with AI button
@@ -1248,6 +1265,7 @@ const CalculatorUI = (() => {
    * Render empty state
    */
   const renderEmpty = (container) => {
+    cancelAnalysis();
     container.innerHTML = `
       <div class="result-empty">
         <div class="result-empty-icon"></div>
@@ -1260,6 +1278,7 @@ const CalculatorUI = (() => {
    * Show error message
    */
   const showError = (message) => {
+    cancelAnalysis();
     const resultArea = document.querySelector('.result-area');
     resultArea.innerHTML = `
       <div class="result-panel" style="border-color: #f44336; background: rgba(244, 67, 54, 0.05);">

@@ -45,6 +45,7 @@ test('events recover after failure, list only public records and keep the focuse
   recover = true;
   await page.getByRole('button', { name: 'Повторить загрузку' }).click();
   await expect(page.locator('[data-event-fallback]')).toBeHidden();
+  await expect(page.locator('[data-upcoming-events] a').first()).toBeFocused();
   await expect(page.locator('[data-upcoming-events] h3')).toHaveText(['Test 1', 'Test 2']);
   await expect(page.locator('[data-past-events] h3')).toHaveText(['Test 0', 'Test 3']);
   await expect(page.locator('[data-status="cancelled"] .tag')).toContainText('отменён');
@@ -95,4 +96,62 @@ test('navigation and successful calculation send separate anonymous events', asy
     { event: 'calculator_start', calculator_id: 'personalMatrix' },
     { event: 'calculator_complete', calculator_id: 'personalMatrix' }
   ]);
+});
+
+test('archive deep link reaches the event list', async ({ page }) => {
+  await page.goto('/#archive-title');
+  await expect(page.locator('#archive-title [data-event-id]').first()).toBeInViewport();
+});
+
+test('both compatibility dates must exist before tracking or calculating', async ({ page }) => {
+  await page.goto('/tools/');
+  await page.locator('.module-tab[data-calculator="compatibility"]').click();
+  for (const invalid of ['person1Data', 'person2Data']) {
+    for (const key of ['person1Data', 'person2Data']) {
+      await page.locator('input[name="' + key + '"]').fill(key === invalid ? '31.02.1990 Петров Иван' : sample[key]);
+    }
+    await page.locator('.calculator-form .btn-primary').click();
+    await expect(page.locator('[data-field="' + invalid + '"]')).toHaveText('Некорректная дата');
+    expect(await page.evaluate(() => CalculatorUI.getLastResult())).toBeNull();
+    expect(await page.evaluate(() => (window.dataLayer || []).some(x => x.event === 'calculator_start'))).toBe(false);
+  }
+});
+
+test('print view omits calculator inputs and switcher but keeps results', async ({ page }) => {
+  await page.goto('/tools/');
+  for (const name of ['day', 'month', 'year', 'surname', 'name']) {
+    await page.locator('input[name="' + name + '"]').fill(sample[name]);
+  }
+  await page.locator('.calculator-form .btn-primary').click();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.module-selector')).toBeHidden();
+  await expect(page.locator('.calculator-form')).toBeHidden();
+  await expect(page.locator('.result-area')).toBeVisible();
+});
+
+test('late optional analysis cannot enter a newer result or another module', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = window.fetch;
+    window.fetch = (url, options) => {
+      if (url !== '/api/ai-interpretation') return original(url, options);
+      window.pending = options.signal;
+      return new Promise(resolve => {
+        window.deliver = () => resolve(Response.json({ success: true, analysis: { text: 'Late' } }));
+      });
+    };
+  });
+  await page.goto('/tools/');
+  await page.locator('.module-tab[data-calculator="birthDate"]').click();
+  for (const key of ['day', 'month', 'year']) await page.locator('input[name="' + key + '"]').fill(sample[key]);
+  const submit = page.locator('.calculator-form .btn-primary');
+  await submit.click();
+  for (const action of [submit, page.locator('.module-tab[data-calculator="personalMatrix"]')]) {
+    await page.locator('.btn-ai').click();
+    await action.click();
+    expect(await page.evaluate(() => {
+      window.deliver();
+      return window.pending.aborted;
+    })).toBe(true);
+    await expect(page.locator('.ai-analysis-section')).toHaveCount(0);
+  }
 });
