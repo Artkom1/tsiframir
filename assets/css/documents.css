@@ -1,0 +1,17 @@
+@import url('./type.css');
+body { --blue:#153d61; --gold:#885916; --text:#102b46; color:#102b46; font:400 16px/1.68 Manrope,sans-serif; background:#faf8f2; overflow-wrap:anywhere; }
+body .navbar,body .hero-bar, body .offer-page,body .requisites-page,body .main-content { background:#faf8f2; color:#102b46; box-shadow:none; }
+body .navbar { border-bottom:1px solid #d7cdbb; }
+body .navbar a,body .navbar a span,body .hero-bar :is(h1,p) { color:#102b46; opacity:1; }
+body .nav-logo { font:700 1.7rem Cormorant,Georgia,serif; }
+body .navbar .container { gap:12px; flex-wrap:wrap; }
+body .container { width:100%; max-width:1000px; min-width:0; }
+body main :is(h1,h2,h3),body .hero-bar h1,body main .section-title { font-family:Cormorant,Georgia,serif; letter-spacing:-.02em; text-transform:none; line-height:1.1; color:#102b46; }
+body main h1,body main .section-title,body .hero-bar h1 { font-size:clamp(2rem,5vw,4.25rem); font-weight:550; }
+body main :is(h2,h3) { font-size:clamp(1.45rem,3vw,2rem); }
+body main a { text-decoration:underline; text-underline-offset:3px; }
+body main :is(section,article,div) { border-radius:3px; box-shadow:none; min-width:0; }
+body .footer { background:#102b46; color:#fff; }
+body .footer :is(a,p,span) { color:#fff; opacity:1; }
+:focus-visible { outline:3px solid #987037; outline-offset:3px; }
+@media(max-width:600px){ body .container { padding-inline:16px; } body .nav-logo { font-size:1.35rem; } }

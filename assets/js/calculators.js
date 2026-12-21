@@ -10,8 +10,6 @@
    * Initialize calculator system when DOM is ready
    */
   const initCalculators = () => {
-    // Small delay to ensure all scripts are fully loaded
-    setTimeout(() => {
       console.log('🚀 Initializing Numerology Calculator System...');
 
       // Check if all dependencies are loaded
@@ -71,7 +69,6 @@
       } catch (error) {
         console.error('❌ Error initializing Calculator UI:', error);
       }
-    }, 200);
   };
 
   /**

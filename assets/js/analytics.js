@@ -1,5 +1,5 @@
 const allowedEvents = new Set([
-  'home_primary_cta_click', 'calculator_start', 'calculator_complete', 'event_card_view',
+  'home_primary_cta_click', 'calculator_open', 'calculator_start', 'calculator_complete', 'event_card_view',
   'event_interest_submit', 'archive_view', 'archive_to_next_event_click', 'book_click',
   'contact_click', 'checkout_start', 'checkout_success', 'checkout_error'
 ]);

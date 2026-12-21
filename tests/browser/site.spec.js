@@ -45,12 +45,15 @@ test('home is a permanent brand hub and its primary CTA opens a working calculat
   await page.locator('input[name="day"]').fill('4');
   await page.locator('input[name="month"]').fill('9');
   await page.locator('input[name="year"]').fill('1990');
-  await page.getByRole('button', { name: 'Рассчитать' }).click();
+  await expect(page.locator('.module-tab.active')).toHaveAttribute('data-calculator', 'personalMatrix');
+  await page.locator('input[name="surname"]').fill('Петров');
+  await page.locator('input[name="name"]').fill('Иван');
+  await page.getByRole('button', { name: 'Построить матрицу' }).click();
   await expect(page.locator('.result-area')).not.toContainText('Заполните форму');
   const calculationEvents = await page.evaluate(() => window.gtagCalls.filter((entry) => entry[0] === 'event'));
   expect(calculationEvents).toEqual([
-    ['event', 'calculator_start', { calculator_id: 'birthDate' }],
-    ['event', 'calculator_complete', { calculator_id: 'birthDate' }]
+    ['event', 'calculator_start', { calculator_id: 'personalMatrix' }],
+    ['event', 'calculator_complete', { calculator_id: 'personalMatrix' }]
   ]);
   expect(JSON.stringify(calculationEvents)).not.toContain('1990');
 });
@@ -98,6 +101,7 @@ test('optional AI analysis never sends calculator input values', async ({ page }
     });
   });
   await page.goto('/tools/');
+  await page.locator('[data-calculator="birthDate"]').click();
   await page.locator('input[name="day"]').fill('4');
   await page.locator('input[name="month"]').fill('9');
   await page.locator('input[name="year"]').fill('1990');

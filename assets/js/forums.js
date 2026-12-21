@@ -14,11 +14,15 @@ function eventCard(event) {
   const article = document.createElement('article');
   article.className = 'forum-card';
   article.dataset.eventId = event.id;
-  const image = document.createElement('div');
-  image.className = 'forum-card-image';
-  image.setAttribute('role', 'img');
-  image.setAttribute('aria-label', `Фирменная графика события «${event.edition}»`);
-  if (event.heroImage) image.style.backgroundImage = `url("${event.heroImage.replace(/["\\]/g, '')}")`;
+  if (event.heroImage) {
+    const image = document.createElement('img');
+    image.className = 'forum-card-image';
+    image.loading = 'lazy';
+    image.alt = '';
+    image.src = event.heroImage;
+    article.append(image);
+  }
+  article.dataset.status = event.status;
   const copy = document.createElement('div');
   copy.className = 'forum-card-copy';
   const isPast = event.status === 'past';
@@ -28,18 +32,34 @@ function eventCard(event) {
   const details = text('p', `${event.city || 'Место уточняется'} · ${formatEventDates(event)}${event.venue ? `\n${event.venue}` : ''}`, 'preserve-lines');
   const link = text('a', isPast && event.type !== 'seminar' ? 'Программа и состав спикеров →' : 'Открыть событие →', 'text-link');
   link.href = eventPath(event);
-  copy.append(status, text('h3', event.edition), details, link);
-  article.append(image, copy);
+  copy.append(status, text('h3', event.edition), details);
+  const note = document.getElementById(event.id);
+  if (note instanceof HTMLTemplateElement && isPast) copy.append(note.content.cloneNode(true));
+  copy.append(link);
+  article.append(copy);
   return article;
 }
 
-async function update() { try {
+let request = 0;
+async function update() {
+  const current = ++request;
+  try {
   const events = await getPublicEvents();
-  const upcoming = events.filter((event) => event.status === 'upcoming' || event.status === 'live');
+  if (current !== request) return;
+  const upcoming = events.filter((event) => event.status === 'upcoming' || event.status === 'live')
+    .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
   const past = events.filter((event) => event.status === 'past' || event.status === 'cancelled');
   upcomingRoot.replaceChildren(...(upcoming.length ? upcoming.map(eventCard) : [text('p', 'Новые встречи появятся здесь после подтверждения.', 'materials-state')]));
   pastRoot.replaceChildren(...(past.length ? past.map(eventCard) : [text('p', 'Архив пока пуст.', 'materials-state')]));
-} catch (_) {
+  } catch (_) {
+  if (current !== request) return;
+  const retry = text('button', 'Повторить загрузку', 'button button-secondary');
+  retry.type = 'button';
+  retry.addEventListener('click', () => {
+    upcomingRoot.replaceChildren(text('p', 'Загружаем расписание…'));
+    update();
+  });
+  upcomingRoot.replaceChildren(text('p', 'Не удалось получить расписание.'), retry);
   pastRoot.replaceChildren(text('p', 'Архив событий временно недоступен. Попробуйте обновить страницу позднее.', 'materials-state'));
 }
 }
