@@ -228,3 +228,31 @@ test('archive and dates remain accessible when event scripts fail', async ({ pag
     await page.unroute(pattern);
   }
 });
+
+test('resubmitting with an invalid month clears the previous day error', async ({ page }) => {
+  await page.goto('/tools/');
+  await page.locator('.module-tab[data-calculator="birthDate"]').click();
+  const day = page.locator('input[name="day"]');
+  const month = page.locator('input[name="month"]');
+  await day.fill('31');
+  await month.fill('2');
+  await page.locator('input[name="year"]').fill('1990');
+  await month.press('Enter');
+  await expect(day).toBeFocused();
+  await month.fill('13');
+  await month.press('Enter');
+  await expect(month).toBeFocused();
+  await expect(day).toHaveAttribute('aria-invalid', 'false');
+  await expect(month).toHaveAttribute('aria-invalid', 'true');
+});
+
+test('archive day headings remain available in keyboard disclosures', async ({ page }) => {
+  await page.goto('/forums/2026-saint-petersburg/');
+  const summaries = page.locator('.schedule-day summary');
+  await expect(summaries.locator('h3')).toHaveCount(2);
+  const day = page.locator('.schedule-day ol').first();
+  await summaries.first().press('Enter');
+  await expect(day).toBeHidden();
+  await summaries.first().press('Space');
+  await expect(day).toBeVisible();
+});

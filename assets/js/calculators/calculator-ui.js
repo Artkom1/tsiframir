@@ -381,6 +381,8 @@ const CalculatorUI = (() => {
     const data = {};
 
     inputs.forEach(input => {
+      // Rebuild errors from the submitted values, including autofilled dates.
+      if (input.getAttribute('aria-invalid') === 'true') clearFieldError(input.name);
       data[input.name] = input.value;
     });
 
@@ -453,17 +455,6 @@ const CalculatorUI = (() => {
         return focusError();
       }
     }
-
-    // Clear errors
-    formContainer.querySelectorAll('.form-error').forEach((el) => {
-      el.classList.add('hidden');
-      el.textContent = '';
-    });
-    formContainer.querySelectorAll('.form-input').forEach((input) => {
-      input.classList.remove('error');
-      delete input.dataset.calendarError;
-      input.setAttribute('aria-invalid', 'false');
-    });
 
     trackCalculator('calculator_start');
 
@@ -1361,8 +1352,7 @@ const CalculatorUI = (() => {
         invalidateResult();
         clearFieldError(e.target.name);
         if (['month', 'year'].includes(e.target.name) && formContainer.querySelector('[data-calendar-error]')) {
-          const values = ['day', 'month', 'year'].map(key => Number(formContainer.querySelector('input[name="' + key + '"]').value));
-          if (CalculatorValidation.validateDate(...values).valid) clearFieldError('day');
+          clearFieldError('day');
         }
       }
     });
