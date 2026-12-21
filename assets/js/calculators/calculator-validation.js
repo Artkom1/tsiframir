@@ -121,6 +121,7 @@ const CalculatorValidation = (() => {
     // Passport fields
     series: (value) => {
       if (!value || value.trim() === '') return 'Серия обязательна';
+      if (!/^[\d\s-]+$/.test(value)) return 'Используйте цифры, пробелы или дефисы';
       const digits = value.toString().replace(/[\s-]/g, '').match(/\d/g);
       if (!digits || digits.length < 3) return 'Серия должна содержать цифры';
       return null;
@@ -128,6 +129,7 @@ const CalculatorValidation = (() => {
 
     number: (value) => {
       if (!value || value.trim() === '') return 'Номер обязателен';
+      if (!/^[\d\s-]+$/.test(value)) return 'Используйте цифры, пробелы или дефисы';
       const digits = value.toString().replace(/[\s-]/g, '').match(/\d/g);
       if (!digits || digits.length < 4) return 'Номер должен содержать цифры';
       return null;

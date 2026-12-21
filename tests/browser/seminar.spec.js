@@ -48,27 +48,26 @@ for (const width of [320, 375, 768, 1440]) test(`seminar layout, resources and k
   await page.locator('.seminar-hero').screenshot({ path: test.info().outputPath(`hero-local-${width}.png`) });
   expect(failures).toEqual([]);
   expect(externalRequests).toEqual([]);
-  expect(assetRequests.sort()).toEqual(['/assets/css/seminar.css?v=20261017-venue-poster', '/assets/css/site.css?v=20261014-masterclass', '/assets/js/seminar.js?v=20261017-optional-email']);
+  expect(assetRequests.sort()).toEqual(['/assets/css/seminar.css?v=20261221', '/assets/css/site.css?v=20261221', '/assets/js/seminar.js?v=20261017-optional-email']);
 });
 
 for (const width of [375, 768, 1440]) test(`catalogue shows both complete event graphics at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 1000 });
   await page.goto('/forums/');
-  await expect(page.locator('link[rel=stylesheet]')).toHaveAttribute('href', '/assets/css/site.css?v=20261014-masterclass');
+  await expect(page.locator('link[rel=stylesheet]')).toHaveAttribute('href', '/assets/css/site.css?v=20261221');
   const cards = page.locator('.forum-card-image');
   await expect(cards).toHaveCount(2);
   for (const card of await cards.all()) {
-    await expect(card).toHaveCSS('background-size', 'contain');
-    await expect(card).toHaveCSS('background-repeat', 'no-repeat');
-    const loaded = await card.evaluate(async node => {
-      const source = getComputedStyle(node).backgroundImage.match(/url\(["']?(.*?)["']?\)/)[1];
-      const image = new Image(); image.src = source; await image.decode();
+    await expect(card).toHaveCSS('object-fit', 'contain');
+    await card.scrollIntoViewIfNeeded();
+    const loaded = await card.evaluate(async image => {
+      await image.decode();
       return image.naturalWidth > 0;
     });
     expect(loaded).toBe(true);
   }
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  await expect(cards.first()).toHaveCSS('background-image', /seminar-kuznetsov-cover-20261015\.webp/);
+  await expect(cards.first()).toHaveAttribute('src', /seminar-kuznetsov-cover-20261015\.webp/);
   await page.screenshot({ path: test.info().outputPath(`catalogue-local-${width}.png`), fullPage: true });
 });
 

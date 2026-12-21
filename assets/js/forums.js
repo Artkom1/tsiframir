@@ -41,27 +41,35 @@ function eventCard(event) {
 }
 
 let request = 0;
+let snapshot;
+const fallback = document.querySelector('[data-event-fallback]');
 async function update() {
   const current = ++request;
   try {
-  const events = await getPublicEvents();
-  if (current !== request) return;
-  const upcoming = events.filter((event) => event.status === 'upcoming' || event.status === 'live')
-    .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
-  const past = events.filter((event) => event.status === 'past' || event.status === 'cancelled');
-  upcomingRoot.replaceChildren(...(upcoming.length ? upcoming.map(eventCard) : [text('p', 'Новые встречи появятся здесь после подтверждения.', 'materials-state')]));
-  pastRoot.replaceChildren(...(past.length ? past.map(eventCard) : [text('p', 'Архив пока пуст.', 'materials-state')]));
+    const events = await getPublicEvents();
+    if (current !== request || snapshot === JSON.stringify(events)) return;
+    const upcoming = events.filter(event => ['upcoming', 'live'].includes(event.status))
+      .sort((a, b) => Date.parse(a.startDate) - Date.parse(b.startDate));
+    const past = events.filter(event => ['past', 'cancelled'].includes(event.status));
+    const nextCards = upcoming.map(eventCard);
+    const archive = past.map(eventCard);
+    const active = document.activeElement.closest('[data-event-id]')?.dataset.eventId;
+    upcomingRoot.replaceChildren(...(nextCards.length ? nextCards : [text('p', 'Новые встречи появятся здесь после подтверждения.', 'materials-state')]));
+    pastRoot.replaceChildren(...(archive.length ? archive : [text('p', 'Архив пока пуст.', 'materials-state')]));
+    if (active) [...nextCards, ...archive].find(card => card.dataset.eventId === active)?.querySelector('a')?.focus({ preventScroll: true });
+    fallback.hidden = true;
+    snapshot = JSON.stringify(events);
   } catch (_) {
-  if (current !== request) return;
-  const retry = text('button', 'Повторить загрузку', 'button button-secondary');
-  retry.type = 'button';
-  retry.addEventListener('click', () => {
-    upcomingRoot.replaceChildren(text('p', 'Загружаем расписание…'));
-    update();
-  });
-  upcomingRoot.replaceChildren(text('p', 'Не удалось получить расписание.'), retry);
-  pastRoot.replaceChildren(text('p', 'Архив событий временно недоступен. Попробуйте обновить страницу позднее.', 'materials-state'));
-}
+    if (current !== request || snapshot) return;
+    const retry = text('button', 'Повторить загрузку', 'button button-secondary');
+    retry.type = 'button';
+    retry.addEventListener('click', () => {
+      upcomingRoot.replaceChildren(text('p', 'Загружаем расписание…'));
+      update();
+    });
+    upcomingRoot.replaceChildren(text('p', 'Не удалось получить расписание.'), retry);
+    pastRoot.replaceChildren(text('p', 'Архив событий временно недоступен. Попробуйте обновить страницу позднее.', 'materials-state'));
+  }
 }
 update();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) update(); });

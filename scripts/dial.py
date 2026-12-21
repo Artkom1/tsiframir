@@ -31,7 +31,7 @@ def ticks(count,r,major,minor,step,color):
 art=circle(490,'metal','#6e4924',2,14)+circle(490,'edge','#ffecbb',2,7)+circle(490,'metal','#875426',2)+circle(483,'none','edge',4)+circle(475,'ivory','#70471e',3)+circle(465,'none','#a27e4d')
 art+=ticks(180,457,22,10,5,'#8e6d3e')+circle(428,'none','#b59866')+circle(372,'none','#ad8b54')
 for i in range(6):
-    art+=f'<g transform="rotate({i*60})">'+numeral(i+1,0,-400,45,'#0e2946')+'<path transform="rotate(30)" d="M0 -413l7 14 -7 14 -7 -14z" fill="#162d44"/><path transform="rotate(30)" d="M0 -428v14m0 29v13" stroke="#99652f" stroke-width="2"/></g>'
+    art+=f'<g transform="rotate({i*60})"><g transform="rotate({-i*60} 0 -400)">'+numeral(i+1,0,-400,45,'#0e2946')+'</g><path transform="rotate(30)" d="M0 -413l7 14 -7 14 -7 -14z" fill="#162d44"/><path transform="rotate(30)" d="M0 -428v14m0 29v13" stroke="#99652f" stroke-width="2"/></g>'
 save('scale',art)
 art=circle(357,'metal','#33220e',2,9)+circle(357,'edge')+circle(352,'enamel','metal',5)+circle(341,'none','#d2aa68')
 art+=ticks(144,338,16,6,6,'#c9a771')+circle(315,'none','#c39b5c')

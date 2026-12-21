@@ -95,6 +95,7 @@ const CalculatorUI = (() => {
   const enhanceFormAccessibility = (container, calculatorId) => {
     container.querySelectorAll('.form-group').forEach((group) => {
       const input = group.querySelector('.form-input[name]');
+      if (input && (input.type === 'number' || ['series', 'number'].includes(input.name))) input.inputMode = 'numeric';
       if (!input) return;
 
       const safeCalculatorId = calculatorId.replace(/[^a-zA-Z0-9_-]/g, '-');
@@ -215,7 +216,7 @@ const CalculatorUI = (() => {
               placeholder="30.07.1982 Петров Иван Иванович"
               required
             />
-            <span class="form-hint" style="font-size: 0.85rem; color: #999; margin-top: 4px;">Формат: дата (ДД.ММ.ГГГГ) фамилия имя отчество</span>
+            <span class="form-hint" style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;">Формат: дата (ДД.ММ.ГГГГ) фамилия имя отчество</span>
             <span class="form-error hidden" data-field="person1Data"></span>
           </div>
         </div>
@@ -231,7 +232,7 @@ const CalculatorUI = (() => {
               placeholder="15.03.1985 Иванова Анна Сергеевна"
               required
             />
-            <span class="form-hint" style="font-size: 0.85rem; color: #999; margin-top: 4px;">Формат: дата (ДД.ММ.ГГГГ) фамилия имя отчество</span>
+            <span class="form-hint" style="font-size: 0.85rem; color: var(--muted); margin-top: 4px;">Формат: дата (ДД.ММ.ГГГГ) фамилия имя отчество</span>
             <span class="form-error hidden" data-field="person2Data"></span>
           </div>
         </div>
@@ -423,6 +424,14 @@ const CalculatorUI = (() => {
       return;
     }
 
+    if (data.day && data.month && data.year) {
+      const date = CalculatorValidation.validateDate(Number(data.day), Number(data.month), Number(data.year));
+      if (!date.valid) {
+        showFieldError('day', date.error);
+        return;
+      }
+    }
+
     // Clear errors
     formContainer.querySelectorAll('.form-error').forEach((el) => {
       el.classList.add('hidden');
@@ -512,9 +521,9 @@ const CalculatorUI = (() => {
         <!-- ТРИ ЧИСЛА МАТРИЦЫ -->
         <div class="interpretation-sections">
           <!-- ЧИСЛО СУДЬБЫ (ДАТА) -->
-          <section class="interp-section" style="border-left: 4px solid #d4b85a; padding-left: 16px;">
+          <section class="interp-section">
             <h4>Число судьбы (по дате рождения)</h4>
-            <div style="font-size: 2.5rem; font-weight: 700; color: #d4b85a; margin: 12px 0;">${destiny.number}</div>
+            <div class="matrix-number">${destiny.number}</div>
             <p class="meaning-highlight">${destiny.meaning}</p>
             <p style="font-size: 0.95rem; color: var(--text-light); margin-top: 8px;">
               <strong>Миссия:</strong> Это ваш жизненный путь, основной урок и направление развития.
@@ -523,20 +532,20 @@ const CalculatorUI = (() => {
           </section>
 
           <!-- ЧИСЛО ЛИЧНОСТИ (ИМЕНА) -->
-          <section class="interp-section" style="border-left: 4px solid #b8942e; padding-left: 16px;">
+          <section class="interp-section">
             <h4>Число личности (по ФИО)</h4>
-            <div style="font-size: 2.5rem; font-weight: 700; color: #b8942e; margin: 12px 0;">${personality.number}</div>
+            <div class="matrix-number">${personality.number}</div>
             <p class="meaning-highlight">${personality.meaning}</p>
             <p style="font-size: 0.95rem; color: var(--text-light); margin-top: 8px;">
-              <strong>💫 Характер:</strong> Это ваши врождённые качества, таланты и способности.
+              <strong>Характер:</strong> Это ваши врождённые качества, таланты и способности.
             </p>
             ${personalityInterp.description ? `<p>${personalityInterp.description}</p>` : ''}
           </section>
 
           <!-- ЧИСЛО ВЫРАЖЕНИЯ -->
-          <section class="interp-section" style="border-left: 4px solid #a89856; padding-left: 16px;">
+          <section class="interp-section">
             <h4>Число выражения (внутреннее предназначение)</h4>
-            <div style="font-size: 2.5rem; font-weight: 700; color: #a89856; margin: 12px 0;">${expression.number}</div>
+            <div class="matrix-number">${expression.number}</div>
             <p class="meaning-highlight">${expression.meaning}</p>
             <p style="font-size: 0.95rem; color: var(--text-light); margin-top: 8px;">
               <strong>Синтез:</strong> Это ваше истинное предназначение, результат слияния судьбы и характера.
@@ -560,7 +569,7 @@ const CalculatorUI = (() => {
         ${result.trace && result.trace.length > 0 ? `
           <details class="calculation-trace" style="margin-top: 24px; padding: 16px; background: rgba(0,0,0,0.02); border-radius: 8px; cursor: pointer;">
             <summary style="font-weight: 600; color: var(--text); cursor: pointer; user-select: none;">
-              📐 Как мы рассчитали вашу матрицу
+              Как мы рассчитали вашу матрицу
             </summary>
             <div style="margin-top: 12px; font-size: 0.9rem; color: var(--text-light); line-height: 1.8;">
               ${result.trace.map(line => `<div>${line}</div>`).join('')}
@@ -593,11 +602,11 @@ const CalculatorUI = (() => {
             <div style="display: flex; gap: 20px; align-items: center; margin: 20px 0;">
               <div style="flex: 1;">
                 <p style="font-size: 0.9rem; color: #666; margin: 0 0 10px 0;"><strong>Слово:</strong></p>
-                <p style="font-size: 1.8rem; font-weight: bold; color: var(--gold); margin: 0;">${result.inputs.word.toUpperCase()}</p>
+                <p style="font-size: 1.8rem; font-weight: bold; color: var(--gold-dark); margin: 0;">${result.inputs.word.toUpperCase()}</p>
               </div>
               <div style="text-align: center; padding: 15px; background: #f9f9f9; border-radius: 8px;">
-                <p style="font-size: 0.85rem; color: #999; margin: 0 0 5px 0;">Итоговый код</p>
-                <p style="font-size: 2.5rem; font-weight: bold; color: var(--gold); margin: 0;">${secondary}</p>
+                <p style="font-size: 0.85rem; color: var(--muted); margin: 0 0 5px 0;">Итоговый код</p>
+                <p style="font-size: 2.5rem; font-weight: bold; color: var(--gold-dark); margin: 0;">${secondary}</p>
               </div>
             </div>
             ${primary !== secondary ? `<p style="color: #666; font-size: 0.9rem;">Промежуточный результат: <strong>${primary}</strong> → <strong>${secondary}</strong></p>` : ''}
@@ -616,7 +625,7 @@ const CalculatorUI = (() => {
             <button class="btn btn-ai" data-number="${secondary}" data-type="${result.method}">
               Получить расширенный анализ
             </button>
-            <p style="font-size: 0.9rem; color: #999; margin-top: 12px; text-align: center;">
+            <p style="font-size: 0.9rem; color: var(--muted); margin-top: 12px; text-align: center;">
               Более подробный анализ с практическими рекомендациями
             </p>
           </section>
@@ -625,7 +634,7 @@ const CalculatorUI = (() => {
         <!-- РАСЧЁТНЫЙ ШАГ ЗА ШАГОМ -->
         <div class="calculation-trace">
           <details>
-            <summary>📐 Как мы считали</summary>
+            <summary>Как мы считали</summary>
             <ol class="trace-steps">
               ${result.trace.map((step) => `<li>${step}</li>`).join('')}
             </ol>
@@ -658,13 +667,13 @@ const CalculatorUI = (() => {
           <!-- Человек 1 -->
           <div style="text-align: center;">
             <h4 style="margin: 0 0 12px 0; font-size: 1.1rem; color: var(--blue);">${person1.name}</h4>
-            <div style="font-size: 3rem; font-weight: bold; color: var(--gold); margin: 16px 0; font-family: 'Cinzel', serif;">${person1.code}</div>
+            <div style="font-size: 3rem; font-weight: bold; color: var(--gold-dark); margin: 16px 0; font-family: 'Cinzel', serif;">${person1.code}</div>
             <p style="color: #666; margin: 0; font-size: 0.9rem;">${person1.meaning}</p>
           </div>
 
           <!-- Результат совместимости -->
           <div style="text-align: center; padding: 0 24px;">
-            <div style="font-size: 2.8rem; font-weight: bold; color: var(--gold); margin: 0 0 12px 0; font-family: 'Cinzel', serif;">${percent}%</div>
+            <div style="font-size: 2.8rem; font-weight: bold; color: var(--gold-dark); margin: 0 0 12px 0; font-family: 'Cinzel', serif;">${percent}%</div>
             <div style="background: linear-gradient(90deg, #d4b85a 0%, #d4b85a ${percent}%, #e0e0e0 ${percent}%, #e0e0e0 100%); height: 10px; border-radius: 50px; margin: 12px 0; width: 120px; box-shadow: 0 2px 8px rgba(212,184,90,0.2);"></div>
             <p style="color: var(--blue); margin: 12px 0 0 0; font-weight: 700; font-size: 1.05rem;">${level}</p>
             <p style="color: #666; font-size: 0.8rem; margin-top: 8px;">совместимость</p>
@@ -673,7 +682,7 @@ const CalculatorUI = (() => {
           <!-- Человек 2 -->
           <div style="text-align: center;">
             <h4 style="margin: 0 0 12px 0; font-size: 1.1rem; color: var(--blue);">${person2.name}</h4>
-            <div style="font-size: 3rem; font-weight: bold; color: var(--gold); margin: 16px 0; font-family: 'Cinzel', serif;">${person2.code}</div>
+            <div style="font-size: 3rem; font-weight: bold; color: var(--gold-dark); margin: 16px 0; font-family: 'Cinzel', serif;">${person2.code}</div>
             <p style="color: #666; margin: 0; font-size: 0.9rem;">${person2.meaning}</p>
           </div>
         </div>
@@ -681,7 +690,7 @@ const CalculatorUI = (() => {
         <!-- 2. ТИП СОЮЗА -->
         ${unionType ? `
         <section class="interp-section" style="margin-top: 24px;">
-          <h4>💫 Тип союза</h4>
+          <h4>Тип союза</h4>
           <div style="background: linear-gradient(135deg, rgba(232,240,248,0.5), rgba(240,239,248,0.3)); padding: 16px; border-radius: 12px; border-left: 4px solid var(--gold);">
             <p style="margin: 0 0 8px 0; font-weight: 600; color: var(--blue); font-size: 1.05rem;">${unionType.name}</p>
             <p style="margin: 0; color: #666; line-height: 1.6;">${unionType.desc}</p>
@@ -703,7 +712,7 @@ const CalculatorUI = (() => {
               <p style="margin: 0; color: #666; font-size: 0.9rem;">${energyBalance.person2Role}</p>
             </div>
           </div>
-          <p style="margin-top: 12px; color: #666; font-size: 0.9rem; font-style: italic;">💭 ${energyBalance.description}</p>
+          <p style="margin-top: 12px; color: #666; font-size: 0.9rem; font-style: italic;">${energyBalance.description}</p>
         </section>
         ` : ''}
 
@@ -712,7 +721,7 @@ const CalculatorUI = (() => {
         <section class="interp-section" style="margin-top: 24px;">
           <h4>Благоприятные месяцы</h4>
           <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-            ${favorableMonths.map(month => `<div style="padding: 8px 16px; background: linear-gradient(135deg, var(--gold), var(--gold-light)); color: white; border-radius: 20px; font-size: 0.9rem; font-weight: 500;">${month}</div>`).join('')}
+            ${favorableMonths.map(month => `<div style="padding: 8px 16px; background: var(--blue); color: white; border-radius: 20px; font-size: 0.9rem; font-weight: 500;">${month}</div>`).join('')}
           </div>
           <p style="margin-top: 12px; color: #666; font-size: 0.85rem;">В эти месяцы рекомендуется активная работа над отношениями</p>
         </section>
@@ -721,9 +730,9 @@ const CalculatorUI = (() => {
         <!-- 5. ФАЗЫ ОТНОШЕНИЙ -->
         ${phases ? `
         <section class="interp-section" style="margin-top: 24px;">
-          <h4>🔄 Фазы отношений</h4>
+          <h4>Фазы отношений</h4>
           <div style="background: rgba(232,240,248,0.5); padding: 16px; border-radius: 12px;">
-            <p style="margin: 0 0 12px 0;"><strong>Текущая фаза:</strong> <span style="color: var(--gold); font-weight: 600;">${phases.current}</span></p>
+            <p style="margin: 0 0 12px 0;"><strong>Текущая фаза:</strong> <span style="color: var(--gold-dark); font-weight: 600;">${phases.current}</span></p>
             <p style="margin: 0; color: #666; font-size: 0.9rem;">Отношения проходят циклические фазы развития. Понимание текущей фазы помогает лучше ориентироваться в событиях.</p>
           </div>
         </section>
@@ -761,7 +770,7 @@ const CalculatorUI = (() => {
           <button class="btn btn-ai" data-number="${result.calculation.person1Code}" data-type="${result.method}">
             Получить AI-анализ с рекомендациями
           </button>
-          <p style="font-size: 0.9rem; color: #999; margin-top: 12px; text-align: center;">
+          <p style="font-size: 0.9rem; color: var(--muted); margin-top: 12px; text-align: center;">
             ChatGPT даст практические советы по гармонизации отношений
           </p>
         </section>
@@ -769,7 +778,7 @@ const CalculatorUI = (() => {
         <!-- 9. РАСЧЁТНЫЙ ШАГ ЗА ШАГОМ -->
         <div class="calculation-trace">
           <details>
-            <summary>📐 Как мы считали</summary>
+            <summary>Как мы считали</summary>
             <ol class="trace-steps">
               ${result.trace.map((step) => `<li>${step}</li>`).join('')}
             </ol>
@@ -825,7 +834,7 @@ const CalculatorUI = (() => {
 
           ${interp.psychology ? `
             <section class="interp-section">
-              <h4>💫 Психологический портрет</h4>
+              <h4>Психологический портрет</h4>
               <div class="two-columns">
                 <div>
                   <strong>Сильные стороны:</strong>
@@ -834,7 +843,7 @@ const CalculatorUI = (() => {
                   </ul>
                 </div>
                 <div>
-                  <strong>🌱 Развитие:</strong>
+                  <strong>Развитие:</strong>
                   <ul>
                     ${(interp.psychology.challenges || []).map(c => `<li>${c}</li>`).join('')}
                   </ul>
@@ -852,7 +861,7 @@ const CalculatorUI = (() => {
 
           ${interp.career ? `
             <section class="interp-section">
-              <h4>🏢 Карьера и вызов</h4>
+              <h4>Карьера и вызов</h4>
               <ul>
                 ${interp.career.map(c => `<li>${c}</li>`).join('')}
               </ul>
@@ -861,7 +870,7 @@ const CalculatorUI = (() => {
 
           ${interp.relationships ? `
             <section class="interp-section">
-              <h4>❤️ В отношениях</h4>
+              <h4>В отношениях</h4>
               <p>${interp.relationships}</p>
             </section>
           ` : ''}
@@ -871,7 +880,7 @@ const CalculatorUI = (() => {
             <button class="btn btn-ai" data-number="${num}" data-type="${result.method}">
               Получить расширенный анализ
             </button>
-            <p style="font-size: 0.9rem; color: #999; margin-top: 12px; text-align: center;">
+            <p style="font-size: 0.9rem; color: var(--muted); margin-top: 12px; text-align: center;">
               Более подробный анализ с практическими рекомендациями
             </p>
           </section>
@@ -880,7 +889,7 @@ const CalculatorUI = (() => {
         <!-- РАСЧЁТНЫЙ ШАГ ЗА ШАГОМ -->
         <div class="calculation-trace">
           <details>
-            <summary>📐 Как мы считали</summary>
+            <summary>Как мы считали</summary>
             <ol class="trace-steps">
               ${result.trace.map((step) => `<li>${step}</li>`).join('')}
             </ol>
@@ -1036,7 +1045,7 @@ const CalculatorUI = (() => {
     for (let line of lines) {
       if (line.startsWith('### ')) {
         if (inList) { htmlParts.push('</ul>'); inList = false; }
-        htmlParts.push(`<h4 style="margin-top: 16px; margin-bottom: 8px; color: #4a90e2; font-weight: 600;">${line.slice(4)}</h4>`);
+        htmlParts.push(`<h4 style="margin-top: 16px; margin-bottom: 8px; color: var(--blue); font-weight: 600;">${line.slice(4)}</h4>`);
       } else if (line.startsWith('## ')) {
         if (inList) { htmlParts.push('</ul>'); inList = false; }
         htmlParts.push(`<h3 style="margin-top: 20px; margin-bottom: 10px; color: var(--primary-dark); font-size: 1.1rem; font-weight: 700;">${line.slice(3)}</h3>`);
@@ -1059,7 +1068,7 @@ const CalculatorUI = (() => {
     aiSection.innerHTML = `
       <div class="ai-analysis-header">
         <h3>Расширенный анализ</h3>
-        <p style="font-size: 0.85rem; color: #999; margin: 4px 0 0 0;">На основе нумерологических принципов</p>
+        <p style="font-size: 0.85rem; color: var(--muted); margin: 4px 0 0 0;">На основе нумерологических принципов</p>
       </div>
       <div class="ai-analysis-content">
         ${htmlContent}
@@ -1069,7 +1078,7 @@ const CalculatorUI = (() => {
         <a href="/forums/" class="btn-ai-cta" style="display: inline-block; padding: 12px 28px; background: var(--primary-gold); color: white; border-radius: 6px; text-decoration: none; font-weight: 600; transition: all 0.3s;">Узнать о новом форуме →</a>
       </div>
       <div class="ai-analysis-footer">
-        <small>🕐 ${new Date().toLocaleString('ru-RU')}</small>
+        <small>${new Date().toLocaleString('ru-RU')}</small>
       </div>
     `;
 

@@ -19,8 +19,9 @@ try {
   if (event.status !== 'past') throw new Error('archive_event_invalid');
 
   scheduleRoot.replaceChildren(...event.schedule.map((day) => {
-    const article = document.createElement('article'); article.className = 'schedule-day';
-    article.append(text('h3', day.label));
+    const article = document.createElement('details'); article.className = 'schedule-day';
+    article.open = true;
+    article.append(text('summary', day.label));
     const list = document.createElement('ol'); list.className = 'schedule';
     for (const item of day.items) { const li = document.createElement('li'); li.append(text('time', item.time), text('span', item.title)); list.append(li); }
     article.append(list); return article;

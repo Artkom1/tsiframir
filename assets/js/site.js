@@ -7,8 +7,10 @@ const menu = document.querySelector('[data-menu]');
 function setMenu(open) {
   if (!menuButton || !menu) return;
   menuButton.setAttribute('aria-expanded', String(open));
+  menuButton.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
   menu.classList.toggle('is-open', open);
   document.body.classList.toggle('menu-open', open);
+  if (open) menu.dispatchEvent(new Event('menu:open'));
 }
 menuButton?.addEventListener('click', () => setMenu(menuButton.getAttribute('aria-expanded') !== 'true'));
 menu?.addEventListener('click', (event) => { if (event.target.closest('a')) setMenu(false); });
@@ -21,15 +23,33 @@ document.addEventListener('keydown', (event) => {
 const mobileMenuQuery = window.matchMedia('(max-width: 980px)');
 mobileMenuQuery.addEventListener?.('change', (event) => { if (!event.matches) setMenu(false); });
 
-const observer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-  for (const entry of entries) if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
-}, { rootMargin: '0px 0px -8% 0px' }) : null;
-document.querySelectorAll('[data-reveal]').forEach((element) => observer ? observer.observe(element) : element.classList.add('is-visible'));
+document.addEventListener('focusin', event => {
+  if (menu?.classList.contains('is-open') && !menu.contains(event.target) && event.target !== menuButton) setMenu(false);
+});
 
-const observedCards = new WeakSet();
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+let effects;
+async function syncMotion() {
+  effects?.abort();
+  if (reduced.matches) return;
+  const controller = new AbortController();
+  effects = controller;
+  try {
+    const { enhance } = await import('./motion-effects.js');
+    if (!controller.signal.aborted) enhance(controller.signal);
+  } catch (error) {
+    controller.abort();
+    console.warn('Motion unavailable', error);
+  }
+}
+syncMotion();
+reduced.addEventListener('change', syncMotion);
+
+const observedCards = new Set();
 const cardObserver = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
-  for (const entry of entries) if (entry.isIntersecting && !observedCards.has(entry.target)) {
-    observedCards.add(entry.target);
+  for (const entry of entries) if (entry.isIntersecting && !observedCards.has(entry.target.dataset.eventId)) {
+    observedCards.add(entry.target.dataset.eventId);
+    cardObserver.unobserve(entry.target);
     track('event_card_view', { event_id: entry.target.dataset.eventId || 'unknown' });
   }
 }, { threshold: .5 }) : null;
